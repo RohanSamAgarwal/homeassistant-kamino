@@ -11,7 +11,7 @@
 #  Matter (and device auto-discovery) rely on mDNS/multicast, which does NOT
 #  work on Docker's default bridge network. Host networking is required, not
 #  optional. With host networking the containers share Kamino's IP, so the UI
-#  is reachable at  http://<kamino-ip>:8123  with no port mapping needed.
+#  is reachable at  http://192.168.0.51:8123  with no port mapping needed.
 #
 #  Runtime state lives in bind-mounted folders next to this file:
 #    ./homeassistant/config  -> all HA config, secrets, paired devices

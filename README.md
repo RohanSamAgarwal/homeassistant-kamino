@@ -79,11 +79,29 @@ This follows the same pull-from-GitHub pattern as the other Kamino services,
 with one difference: **HA is a prebuilt image, so there's no build step** — new
 versions come from `docker compose pull`, not `docker build`.
 
+**Kamino specifics (baked into the commands below):**
+
+| | |
+|---|---|
+| Server LAN IP | `192.168.0.51` |
+| Linux user | `rohan` |
+| Repo location | `/home/rohan/homeassistant-kamino` (top-level, standalone) |
+| Docker Compose | v2 (`docker compose`, space — not `docker-compose`) |
+| Cron cadence | `*/5 * * * *` (matches your other services) |
+| Web UI | `http://192.168.0.51:8123` |
+
+> HA lives **outside** the shared `homeserver/` stack (where C3P0, Prism, etc.
+> run as subpath-routed services on one compose network). Host networking is
+> incompatible with that shared bridge network, so HA is its own top-level repo
+> with its own `ha.rohansagarwal.com` subdomain if/when you expose it.
+
 ### One-time install
 
 ```bash
-# 1. Clone next to the other services (adjust path to match your convention)
-cd ~                              # or wherever Plunder/R4 live
+# 1. Clone into your home dir as a top-level repo, alongside Plunder / R4-P17.
+#    (HA uses host networking, so it stays standalone — NOT inside the shared
+#     homeserver/ Docker stack.)
+cd /home/rohan
 git clone https://github.com/RohanSamAgarwal/homeassistant-kamino.git
 cd homeassistant-kamino
 
@@ -99,7 +117,7 @@ docker compose up -d
 docker compose logs -f homeassistant
 ```
 
-Then open **`http://<kamino-ip>:8123`** in a browser and do the
+Then open **`http://192.168.0.51:8123`** in a browser and do the
 [first-time setup](#4-first-time-setup-do-this-once).
 
 ### Auto-update via cron
@@ -107,7 +125,7 @@ Then open **`http://<kamino-ip>:8123`** in a browser and do the
 Add a line to the crontab (matching the cadence of your other services):
 
 ```cron
-*/5 * * * * /home/<user>/homeassistant-kamino/deploy.sh >> /home/<user>/homeassistant-kamino/deploy.log 2>&1
+*/5 * * * * /home/rohan/homeassistant-kamino/deploy.sh >> /home/rohan/homeassistant-kamino/deploy.log 2>&1
 ```
 
 `deploy.sh` pulls the repo, pulls newer HA/Matter images, and runs
@@ -122,7 +140,7 @@ changed. Safe to run every 5 minutes.
 
 ## 4. First-time setup (do this once)
 
-1. Browse to `http://<kamino-ip>:8123`.
+1. Browse to `http://192.168.0.51:8123`.
 2. HA walks you through creating the **owner account** — this is your
    username + password. **HA always requires this login; it is never open.**
 3. Set your home **location**, **timezone**, and **unit system** (°F).
@@ -140,7 +158,7 @@ exposes **humidity** over Matter (temperature is guaranteed; humidity is not).
 ### Step A — add the Matter integration in HA
 1. **Settings → Devices & Services → Add Integration → "Matter".**
 2. When asked for the server, it should auto-detect the local Matter Server
-   container. If not, use `ws://<kamino-ip>:5580/ws`.
+   container. If not, use `ws://192.168.0.51:5580/ws`.
 
 ### Step B — get a pairing code from the Google Home app
 1. In the **Google Home app** (Android), open the Nest thermostat.
@@ -256,14 +274,14 @@ YAML edits, the files live in `./homeassistant/config/` on Kamino (e.g.
 ## 9. Remote access & security
 
 **Default (this setup): LAN-only.** HA is reachable only on your home network at
-`http://<kamino-ip>:8123`. Nothing is exposed to the internet. The window
+`http://192.168.0.51:8123`. Nothing is exposed to the internet. The window
 automation doesn't need remote access — the bot talks to HA over `localhost`.
 
 If you later want to reach HA from your phone *away from home*, pick one:
 
 ### Option A — Tailscale (recommended)
 A free private VPN mesh. HA stays completely unexposed to the public internet;
-your phone joins the same private network and reaches `http://<kamino-ip>:8123`
+your phone joins the same private network and reaches `http://192.168.0.51:8123`
 as if you were home. No public login page to attack.
 - Install Tailscale on Kamino and on your phone, log into both with the same
   account. Done. (Optional: run it as a third container.)
@@ -317,7 +335,7 @@ To restore: drop the config back in place and `docker compose up -d`.
   network). Matter is local — they must see each other.
 - Check the Matter logs: `docker compose logs -f matter-server`.
 
-**Can't reach `http://<kamino-ip>:8123`**
+**Can't reach `http://192.168.0.51:8123`**
 - Is the container up? `docker compose ps`
 - Check HA logs for startup errors: `docker compose logs homeassistant`
 - Firewall on Kamino blocking 8123 on the LAN?

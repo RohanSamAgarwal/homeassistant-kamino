@@ -11,8 +11,8 @@
 #  versions arrive via `docker compose pull`.
 #
 #  Cron example (every 5 min), matching the other Kamino services:
-#    */5 * * * * /home/<user>/homeassistant-kamino/deploy.sh >> \
-#                /home/<user>/homeassistant-kamino/deploy.log 2>&1
+#    */5 * * * * /home/rohan/homeassistant-kamino/deploy.sh >> \
+#                /home/rohan/homeassistant-kamino/deploy.log 2>&1
 # =============================================================================
 set -euo pipefail
 
