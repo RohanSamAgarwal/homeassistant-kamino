@@ -1,0 +1,20 @@
+# =============================================================================
+#  Never commit runtime state or secrets.
+# =============================================================================
+
+# Home Assistant's entire runtime config dir — contains secrets, tokens,
+# the paired-device (Matter) credentials, the database, and logs.
+homeassistant/config/
+
+# Matter server fabric credentials.
+matter-server/data/
+
+# Local environment overrides (TZ, etc.). Commit .env.example instead.
+.env
+
+# Deploy log written by deploy.sh on the server.
+deploy.log
+
+# OS cruft
+.DS_Store
+Thumbs.db

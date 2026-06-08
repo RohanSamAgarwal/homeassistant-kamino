@@ -1,0 +1,48 @@
+# =============================================================================
+#  homeassistant-kamino — Home Assistant + Matter Server
+# =============================================================================
+#  Runs two containers on the Kamino homeserver:
+#
+#    1. homeassistant  — the hub/brain. Web UI on port 8123.
+#    2. matter-server  — lets Home Assistant act as a Matter controller so it
+#                        can pair the Nest thermostat (and other Matter gear).
+#
+#  IMPORTANT: both services use `network_mode: host`.
+#  Matter (and device auto-discovery) rely on mDNS/multicast, which does NOT
+#  work on Docker's default bridge network. Host networking is required, not
+#  optional. With host networking the containers share Kamino's IP, so the UI
+#  is reachable at  http://<kamino-ip>:8123  with no port mapping needed.
+#
+#  Runtime state lives in bind-mounted folders next to this file:
+#    ./homeassistant/config  -> all HA config, secrets, paired devices
+#    ./matter-server/data    -> Matter fabric credentials
+#  Both are gitignored (see .gitignore) — they must survive container
+#  rebuilds and must NEVER be committed (they contain secrets).
+# =============================================================================
+
+services:
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      - TZ=${TZ:-America/Chicago}
+    volumes:
+      - ./homeassistant/config:/config
+      # Lets HA read host time correctly:
+      - /etc/localtime:/etc/localtime:ro
+      # Optional — uncomment if you later add Bluetooth devices:
+      # - /run/dbus:/run/dbus:ro
+
+  matter-server:
+    container_name: matter-server
+    image: ghcr.io/home-assistant-libs/python-matter-server:stable
+    restart: unless-stopped
+    network_mode: host
+    security_opt:
+      # Required for the Matter server's mDNS handling under AppArmor (Ubuntu):
+      - apparmor=unconfined
+    volumes:
+      - ./matter-server/data:/data
+      - /etc/localtime:/etc/localtime:ro
