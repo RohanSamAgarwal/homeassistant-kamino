@@ -1,0 +1,6 @@
+# Force LF line endings for everything. These files run on Kamino (Linux);
+# CRLF would break deploy.sh ("bad interpreter") and YAML parsing.
+* text=auto eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
